@@ -146,3 +146,62 @@ def test_forecast_database_storage(db):
     # Rerun should update, not duplicate records
     save_forecast(db, "Lahore", 24)
     assert db.query(Forecast).count() == 24
+
+
+# TEST: Invalid forecast duration
+def test_invalid_forecast_hours(db):
+    with pytest.raises(ValueError):
+        forecast_aqi(db, "Lahore", 12)
+
+
+# TEST: Unknown city
+def test_forecast_unknown_city(db):
+    with pytest.raises(ValueError, match="City not found"):
+        forecast_aqi(db, "Unknown City", 24)
+
+
+# TEST: No historical data
+def test_forecast_without_data(db):
+    with pytest.raises(ValueError, match="No AQI data found"):
+        forecast_aqi(db, "Lahore", 24)
+
+
+# TEST: Less than 96 consecutive hourly readings
+def test_forecast_insufficient_data(db):
+    city = db.query(City).first()
+
+    start = datetime(
+        2026, 1, 1, tzinfo=timezone.utc
+    )
+
+    for hour in range(95):
+        db.add(AQIReading(
+            city_id=city.id,
+            recorded_at=start + timedelta(hours=hour),
+            aqi=100 + hour % 10,
+            source="SYNTHETIC_TEST"
+        ))
+
+    db.commit()
+
+    with pytest.raises(
+        ValueError,
+        match="At least 96 consecutive"
+    ):
+        forecast_aqi(db, "Lahore", 24)
+
+
+# TEST: Valid 48-hour prediction
+def test_forecast_48_hours(db):
+    city = db.query(City).first()
+
+    add_test_readings(db, city.id)
+
+    result = forecast_aqi(db, "Lahore", 48)
+
+    assert len(result["forecast"]) == 48
+
+    for prediction in result["forecast"]:
+        assert prediction["predicted_aqi"] >= 0
+
+    print("48-HOUR FORECAST TEST PASSED")
