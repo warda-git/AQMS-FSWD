@@ -45,6 +45,11 @@ jobs:
 
       - name: Create and seed PostgreSQL database
         run: python -m app.seed
+        
+      - name: Run PostgreSQL constraints tests
+        run: python -m pytest tests/test_postgresql_constraints.py -v
+
+
 
       - name: Verify PostgreSQL tables and seed data
         run: |
