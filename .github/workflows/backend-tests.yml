@@ -59,6 +59,9 @@ jobs:
       - name: Run PostgreSQL forecast integration test
         run: python -m pytest tests/test_postgresql_forecast.py -v
 
+      - name: Run geography role access tests
+        run: python -m pytest tests/test_geography_scope.py -v
+
 
       - name: Verify PostgreSQL tables and seed data
         run: |
