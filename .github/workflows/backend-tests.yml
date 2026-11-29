@@ -52,6 +52,9 @@ jobs:
       - name: Run PostgreSQL CRUD integration test
         run: python -m pytest tests/test_postgresql_crud.py -v
 
+      - name: Run AQI history and map query tests
+        run: python -m pytest tests/test_aqi_queries.py -v
+
 
 
       - name: Verify PostgreSQL tables and seed data
