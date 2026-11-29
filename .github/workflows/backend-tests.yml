@@ -1,0 +1,76 @@
+
+name: AQMS Backend Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aqms
+          POSTGRES_PASSWORD: aqms_test
+          POSTGRES_DB: aqms_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aqms -d aqms_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+psycopg://aqms:aqms_test@localhost:5432/aqms_ci
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run automated tests
+        run: python -m pytest tests/test_aqms.py -v
+
+      - name: Create and seed PostgreSQL database
+        run: python -m app.seed
+
+      - name: Verify PostgreSQL tables and seed data
+        run: |
+          python - <<'PY'
+          from sqlalchemy import inspect, text
+          from app.database import engine, SessionLocal
+          from app.models import Province, Region, City
+
+          assert engine.dialect.name == "postgresql"
+
+          with engine.connect() as connection:
+              version = connection.execute(text("SELECT version()")).scalar()
+              assert "PostgreSQL" in version
+
+          tables = inspect(engine).get_table_names()
+          assert len(tables) == 13
+
+          db = SessionLocal()
+          try:
+              assert db.query(Province).count() == 4
+              assert db.query(Region).count() == 6
+              assert db.query(City).count() == 8
+          finally:
+              db.close()
+
+          print("POSTGRESQL CONNECTION VERIFIED")
+          print("13 TABLES VERIFIED")
+          print("INITIAL CITY DATA VERIFIED")
+          PY
