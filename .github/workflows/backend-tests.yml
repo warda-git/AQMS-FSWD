@@ -49,6 +49,9 @@ jobs:
       - name: Run PostgreSQL constraints tests
         run: python -m pytest tests/test_postgresql_constraints.py -v
 
+      - name: Run PostgreSQL CRUD integration test
+        run: python -m pytest tests/test_postgresql_crud.py -v
+
 
 
       - name: Verify PostgreSQL tables and seed data
