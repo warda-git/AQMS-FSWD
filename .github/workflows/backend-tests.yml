@@ -56,6 +56,9 @@ jobs:
         run: python -m pytest tests/test_aqi_queries.py -v
 
 
+      - name: Run PostgreSQL forecast integration test
+        run: python -m pytest tests/test_postgresql_forecast.py -v
+
 
       - name: Verify PostgreSQL tables and seed data
         run: |
