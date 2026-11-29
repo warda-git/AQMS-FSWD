@@ -63,6 +63,9 @@ jobs:
         run: python -m pytest tests/test_geography_scope.py -v
 
 
+      - name: Run cached AQI fallback tests
+        run: python -m pytest tests/test_cache_fallback.py -v
+
       - name: Verify PostgreSQL tables and seed data
         run: |
           python - <<'PY'
