@@ -66,6 +66,9 @@ jobs:
       - name: Run cached AQI fallback tests
         run: python -m pytest tests/test_cache_fallback.py -v
 
+      - name: Run PostgreSQL WAQI storage tests
+        run: python -m pytest tests/test_waqi_storage.py -v
+
       - name: Verify PostgreSQL tables and seed data
         run: |
           python - <<'PY'
