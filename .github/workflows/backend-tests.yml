@@ -69,6 +69,9 @@ jobs:
       - name: Run PostgreSQL WAQI storage tests
         run: python -m pytest tests/test_waqi_storage.py -v
 
+      - name: Run PostgreSQL AQI response handler tests
+        run: python -m pytest tests/test_aqi_response_handler.py -v
+
       - name: Verify PostgreSQL tables and seed data
         run: |
           python - <<'PY'
